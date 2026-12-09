@@ -1,0 +1,168 @@
+IRCON JOOMLA 6 PROJECT HANDOFF
+
+This is a technical reconstruction of the project conversation for a future
+maintainer or AI. It covers the implementation, decisions, troubleshooting,
+and remaining work. It omits the verbatim chat, private paths and account
+details, and original attachments. Paths in this file are workspace-relative
+unless labeled as Joomla host paths.
+
+1. STARTING POINT AND MIGRATION
+
+The original source was an HTTrack mirror in drupal-template2/, with TaraPro
+page captures, aggregated CSS, images, scripts, and fonts. The goal was a
+fresh Joomla 6 site editable through native Articles, Site Modules, menus,
+Contacts, Smart Search, tags, and categories. The source supplied visual
+assets and sample content. Live Drupal form endpoints, account records, and
+mail settings were outside the migration.
+
+Implementation is in joomla-migration/ in the original workspace:
+  template/                 PHP layout, overrides, and frontend assets
+  importer/                 Sample Data plugin and extracted content
+  tools/extract.py          Converts the capture to importer data
+  tools/package.sh          Builds the Joomla extensions and package
+  route-inventory.json      Original paths for redirect planning
+  MIGRATION.md, TESTING.md  Installation details and recorded checks
+
+The importer uses Joomla models and native database records. It runs in two
+steps, first creating content and routes, then modules and slides. The home
+page is a Single Article route with an Articles module for the hero and
+Custom modules for homepage sections. The original carousel and styles
+were adapted to work without Drupal.
+
+Early TaraPro packages went through troubleshooting for a blank-looking
+homepage and missing slider content. The requested fresh-install package
+uses IRCON naming across the admin interface, with TaraPro retained as the
+main menu display name. Its menu key is ircon-main and Home alias ircon-home.
+The resulting package is pkg_ircon_joomla6.zip, version 1.1.0. The template
+and sample-data plugin are bundled as two child extensions. The published
+ZIP was originally pushed to main over Git SSH in commit 7ecefae.
+
+Fresh local Joomla 6.2.0 testing recorded a successful two-step import,
+idempotent reruns with 31 modules and three slides, and a crawl of 73 pages,
+99 asset URLs, and 148 internal links. See TESTING.md in the workspace for
+details. These checks apply to the package at that stage. Production mail,
+redirects, and sitemap were left for deployment validation.
+
+2. JOOMLA ADMIN AND TEMPLATE BEHAVIOR
+
+- Blank or incomplete front page: Install the combined ZIP, enable the
+  migration plugin, run Sample Data, and make the imported Home the default.
+  Check in the existing default Home if Joomla reports a checkout conflict.
+- Missing nav on new pages: Check the IRCON style and assignments of Main
+  Navigation (ircon-menu), search (ircon-search), and other shared modules.
+  Demo Image and Links modules belong to ircon-sidebar-left.
+- Browser title: Review the menu item's Page Display settings. Navigation
+  parents such as Company can be Menu Heading items with child menu links.
+- Logo: Branding → Logo in the IRCON site template style. The header brand
+  link resolves the current language's default Joomla menu Itemid.
+  Favicon comes from media/templates/site/ircon/images/favicon.ico.
+- Right drawer: Unpublish modules in ircon-sliding-sidebar to remove the
+  drawer and its trigger across screen sizes. This is distinct from the
+  main mobile navigation.
+- Contact: Reach us may open a Single Article or a Single Contact. The
+  Contacts override renders ircon-contact-info modules before the native
+  form. Corporate and registered office cards can be separate groups.
+- Hero: Homepage Slides contains separate articles. In the IRCON override
+  the title becomes layer1, the editor supplies layer2/layer3, the intro
+  image supplies the artwork, and article links supply the buttons.
+  Layer1 enters from the right at 0.8 s, layer2 from above at 2 s, and
+  layer3 from below at 3 s. Optional layers 4–6 enter at 4–6 s. All share an
+  approximately 0.8 s transition and depend on .tns-slide-active.
+- A mobile-only headline inside the carousel can combine layer2 and
+  mobile-welcome. A separate headline above the carousel needs a standalone
+  animation. A desktop blank strip can be the empty slider-text wrapper.
+  Before hiding the wrapper, check whether it also contains other copy or
+  buttons that should remain visible.
+
+3. LATER FIXES AND LIVE-SITE CUSTOMIZATIONS
+
+The published ZIP is the original fresh-install baseline. Later source
+patches, article snippets, and host edits were handled separately. This
+GitHub repository contains the ZIP and handoff documents. The full source
+and working artifacts are in the original workspace. Treat a patch as
+unconfirmed on the live site unless deployment is independently verified.
+
+- Breadcrumbs: The original override drew separators only after linked
+  items, so Company and About Us ran together. The later override at
+  template/html/mod_breadcrumbs/default.php draws separators after every
+  intermediate crumb and gives aria-current only to the final crumb.
+  Local PHP rendering verified Home › Company › About Us.
+- Header menu: Desktop CSS holds the submenu plus on the same line as its
+  label. Mobile CSS aligns plus buttons on the right with a 44 px tap
+  area, indents deeper items, and initially collapses submenus based on
+  aria-expanded. The original JS closed the parent when opening Domestic
+  under Projects. The later mobile handler in template/media/js/joomla.js
+  intercepts that click, closes sibling branches, and keeps ancestors open.
+  The handler logic was tested locally.
+- Home PNG: The later template/html/mod_menu/default.php reads Link Image
+  and Add Menu Title for the default Home item. The icon keeps an accessible
+  name even when the title is hidden. CSS in the live customization enables
+  white on desktop hover/focus and white in the dark mobile drawer.
+- Page title: The base mobile CSS disabled the angled title background.
+  A mobile override restores it and reserves 16 px for the angled edge.
+- Header sizing: The old fixed 320 × 100 px image dimensions distorted
+  logos. Iterations used proportional sizing and smaller padding. A
+  flex-start experiment pulled the desktop navigation left and was reverted.
+  Latest workspace copy is output/header-logo/joomla.css, based on the
+  last full stylesheet shared. It restores right alignment and caps the
+  desktop logo box at 240 × 60 px with object-fit: contain. Its live
+  layout has not been independently verified. Compare with current hosting
+  before replacing a stylesheet since the host may have newer edits.
+- Utility bar: The template already has a keyboard skip link and
+  ircon-toolbar-social above the header. A slim bar for skip, accessibility,
+  and language controls was discussed. BHASHINI and Google translation
+  options were discussed. No provider or utility bar was implemented here.
+
+4. ARTICLE CONTENT AND REUSABLE COMPONENTS
+
+Most later content was delivered as Joomla editor HTML/CSS examples for the
+site owner to paste. Placeholder links and image paths were intentionally
+left for the site owner. Do not assume those articles or uploads are in the
+fresh package.
+
+- About Us, Vision and Mission, Board of Directors, and Key Executives:
+  banner, simple paragraphs, and portrait cards. Use consistent photo boxes
+  and object-fit instead of forcing image dimensions. Social placeholder
+  icons were removed on request. A resized About Us banner is under
+  output/imagegen/ in the workspace.
+- Project galleries: Shared .dst-gallery CSS supplies the responsive grid
+  and staggered animation. Use .dst-gallery--single for NDRF, the
+  two-column modifier for SVSU or the laboratory photos, and the base grid
+  for DST. Photos link to the full image. Optional hover captions and zoom
+  reuse the same CSS, with keyboard focus and reduced-motion support.
+- Annual Report: output/annual-reports/ contains the final 28-row HTML and
+  search assets. Keep the existing titles, dates, and PDF URLs when
+  changing the UI. The form starts hidden and annual-reports.js reveals
+  it after attaching the filter. The template asset manifest does not
+  register that standalone script. Append it to the live joomla.js or
+  register it explicitly. Search matches the title and displayed year.
+- Board Committees, CSR Activity, and tender articles have examples under
+  output/. CSR Activity aligns grouped years and amounts vertically.
+  Archived Tenders reuses Active Tenders styling with an Archived status.
+  The Active E-Tenders article is a link to the procurement portal.
+- MFC: Responsive directory with 14 locations with budget hotels and
+  10 without. Three of the latter entries carry RLDA handover notes.
+- Consultancy projects: Native details/summary accordions with short
+  labels and full descriptions. The article lists supplied in chat cover
+  22 projects, a separate 23-project list, and seven Myanmar consultancy
+  projects. The opening promotional paragraph was removed on request.
+- CSR Projects for Clients: Gwalior Village scope and 43 historical works
+  grouped into five expandable categories with scrollable tables.
+- Clients and Foreign Clients share the same responsive logo-card grid.
+  Link and logo paths are editable. The old Clients screenshot paired a
+  Ministry of External Affairs logo with the DST label. Verify the logo
+  choice before publishing.
+- RTI: Draft articles cover officials, public documents, citizen facilities,
+  duties, and fees. The fee article uses fee rules from the official
+  2012 notification and links to the superseded 2005 rules as historical
+  material. See the official notification at
+  https://dopt.gov.in/sites/default/files/RTIRules_2012_English_0.pdf.
+
+5. CONTINUING THE WORK
+
+For a new install, follow README.md. For subsequent package releases, make
+source changes in joomla-migration/, rebuild and validate on a fresh staging
+instance before publishing a revised ZIP. When troubleshooting a customized
+site, obtain the current hosted file or page before assuming the ZIP and
+local copies match. Validate phone and desktop widths, keyboard navigation,
+the default Home route, sidebar module assignments, and article PDF links.
