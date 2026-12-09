@@ -41,4 +41,4 @@ Use `media/templates/site/ircon/css/joomla.css` for overrides and `media/templat
 - **Demo Image or Links boxes appear beside the article.** Unpublish those modules or adjust their page assignments in `ircon-sidebar-left`.
 - **The browser tab says “Left Sidebar” or another old title.** Open the relevant menu item and review **Page Display → Browser Page Title**.
 
-The [project handoff](irc.readme) records subsequent work and identifies fixes developed after the published ZIP.
+The [project handoff](irc.md) records subsequent work and identifies fixes developed after the published ZIP.
